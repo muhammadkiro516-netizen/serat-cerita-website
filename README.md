@@ -31,7 +31,8 @@ Framework preset: **Vite** · Build command: `npm run build` · Output: `dist`
 - Preloader monogram "dijahit", floating navbar (auto-hide, indikator section aktif, progress jahitan), menu mobile
 - Project rail horizontal + case study modal (flip depan/belakang 3D, galeri, lightbox, deep link `#project-001`)
 - Fragmen Series: lookbook drag, flip produk
-- Build your jacket: tech-flat jaket, warna per panel + bordir punggung → masuk ke brief
+- Build your fit: tech-flat jaket / polo / kaos / rompi, lengan pendek-panjang, warna per panel, tulisan punggung (blok/script/varsity + ukuran), tulisan atau patch dada, teknik bordir/sablon/DTF, saku, jahitan kontras, spec sheet otomatis → masuk ke brief
 - Brief builder 5 langkah: autosave, validasi, kirim ke WhatsApp / email, salin, unduh .txt
-- EN / ID toggle (tersimpan), FAQ, jam Jakarta live, salin email, tombol WA mengambang
+- Chat WhatsApp dengan 6 template pesan (order, harga, desain, Fragmen, Duta, kerja sama sekolah) yang terisi otomatis dari nama, sekolah, produk, dan jumlah
+- EN / ID toggle (tersimpan), FAQ, jam Jakarta live, salin email, ikon Instagram + Shopee / Tokopedia / TikTok Shop (Soon)
 - Kursor custom, grain, SEO (meta, OG image, JSON-LD), manifest, reduced-motion, keyboard accessible

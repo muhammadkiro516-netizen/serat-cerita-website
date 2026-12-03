@@ -3,9 +3,17 @@ import type { L, Lang } from "../data/projects";
 import { CONTACT } from "../data/projects";
 
 export type LabDesign = {
+  garment?: "jacket" | "polo" | "tee" | "vest";
+  sleeve?: "short" | "long";
   body: string; sleeves: string; collar: string; thread: string;
-  text: string; style: "block" | "script";
+  text: string; style: "block" | "script" | "varsity";
   bodyName: string; sleevesName: string; collarName: string; threadName: string;
+  technique?: "embroidery" | "screen" | "dtf";
+  front?: "none" | "text" | "patch" | "center";
+  frontText?: string;
+  pocket?: boolean;
+  contrast?: boolean;
+  summary?: string;
 };
 
 export type BriefData = {
@@ -28,6 +36,7 @@ export type BriefData = {
 export const PRODUCTS: { key: string; label: L }[] = [
   { key: "jacket", label: { id: "Jaket", en: "Jacket" } },
   { key: "shirt", label: { id: "Kemeja", en: "Shirt" } },
+  { key: "polo", label: { id: "Polo", en: "Polo" } },
   { key: "tee", label: { id: "Kaos", en: "Tee" } },
   { key: "pants", label: { id: "Celana", en: "Pants" } },
   { key: "vest", label: { id: "Rompi", en: "Vest" } },
@@ -135,7 +144,7 @@ export function buildMessage(d: BriefData, lang: Lang) {
     `${T("Desain", "Design")}: ${pick(DESIGNS, d.design ? [d.design] : [], lang) || none}`,
     d.ref ? `${T("Referensi", "Reference")}: ${d.ref}` : null,
     d.lab
-      ? `${T("Rakitan jaket", "Jacket build")}: ${T("badan", "body")} ${d.lab.bodyName}, ${T("lengan", "sleeves")} ${d.lab.sleevesName}, ${T("kerah", "collar")} ${d.lab.collarName}, ${T("bordir", "embroidery")} ${d.lab.threadName}${d.lab.text ? `, ${T("tulisan punggung", "back text")} "${d.lab.text}" (${d.lab.style})` : ""}`
+      ? `${T("Rakitan desain", "Fit build")}: ${d.lab.summary ?? `${T("badan", "body")} ${d.lab.bodyName}, ${T("lengan", "sleeves")} ${d.lab.sleevesName}, ${T("kerah", "collar")} ${d.lab.collarName}, ${T("warna dekorasi", "decoration")} ${d.lab.threadName}${d.lab.text ? `, ${T("tulisan punggung", "back text")} "${d.lab.text}" (${d.lab.style})` : ""}`}`
       : null,
     d.notes ? `\n${T("Catatan", "Notes")}:\n${d.notes}` : null,
     "",

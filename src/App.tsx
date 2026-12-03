@@ -19,6 +19,7 @@ import Faq from "./components/Faq";
 import Contact from "./components/Contact";
 import Cursor from "./components/Cursor";
 import WaFloat from "./components/WaFloat";
+import { ChatProvider } from "./components/ChatComposer";
 
 function Shell() {
   const { t } = useI18n();
@@ -36,8 +37,8 @@ function Shell() {
         <Marquee />
         <Manifesto />
         <Services />
-        <Work />
         <Fragmen />
+        <Work />
         <Process />
         <JacketLab />
         <Brief />
@@ -55,7 +56,9 @@ export default function App() {
     <I18nProvider>
       <ToastProvider>
         <BriefProvider>
-          <Shell />
+          <ChatProvider>
+            <Shell />
+          </ChatProvider>
         </BriefProvider>
       </ToastProvider>
     </I18nProvider>

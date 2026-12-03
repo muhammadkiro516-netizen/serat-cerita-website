@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useI18n, dict } from "../lib/i18n";
-import { fragmen, CONTACT } from "../data/projects";
+import { fragmen } from "../data/projects";
 import { gsap, reducedMotion } from "../lib/scroll";
+import { useChat } from "./ChatComposer";
+
+const STEPS = [
+  { t: { id: "Kumpulkan", en: "Collect" }, d: { id: "Kain sisa dari produksi dan deadstock dikumpulkan, bukan dibuang.", en: "Leftover fabric from production and deadstock gets saved, not binned." } },
+  { t: { id: "Pilah", en: "Sort" }, d: { id: "Dipilah berdasarkan warna, jenis, dan ukuran potongan.", en: "Sorted by colour, weight and how big each piece is." } },
+  { t: { id: "Susun", en: "Piece" }, d: { id: "Potongan disusun jadi pola patchwork, jadi tiap produk punya pola berbeda.", en: "Cuts get pieced into a patchwork pattern, so every garment comes out different." } },
+  { t: { id: "Ceritakan", en: "Tell" }, d: { id: "Setiap produk membawa cerita asal bahannya. One of one.", en: "Every piece carries the story of where its fabric came from. One of one." } },
+];
 
 export default function Fragmen() {
   const { t, lang } = useI18n();
   const [backs, setBacks] = useState<boolean[]>([false, false]);
   const strip = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
+  const chat = useChat();
 
   // drag-to-scroll lookbook with inertia
   useEffect(() => {
@@ -56,9 +65,6 @@ export default function Fragmen() {
     return () => ctx.revert();
   }, []);
 
-  const ask = lang === "id"
-    ? "Halo Serat Cerita! Aku penasaran sama Fragmen Series. Bisa info lebih lanjut?"
-    : "Hey Serat Cerita! I'm curious about Fragmen Series. Can you tell me more?";
 
   return (
     <section className="fr" id="fragmen" ref={section} aria-labelledby="fr-title">
@@ -102,6 +108,19 @@ export default function Fragmen() {
             </li>
           ))}
         </ul>
+
+        <div className="fr__how">
+          <h3 className="fr__howT">{lang === "id" ? "Dari sisa kain jadi cerita" : "From scrap to story"}</h3>
+          <ol>
+            {STEPS.map((s, i) => (
+              <li key={i} data-reveal="rise" data-delay={i * 0.06}>
+                <span className="fr__howN">{String(i + 1).padStart(2, "0")}</span>
+                <strong>{t(s.t)}</strong>
+                <p>{t(s.d)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
 
       <div className="fr__look">
@@ -114,9 +133,9 @@ export default function Fragmen() {
           ))}
         </div>
         <div className="wrap fr__cta">
-          <a className="btn btn--forest" href={`https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(ask)}`} target="_blank" rel="noopener">
+          <button className="btn btn--forest" onClick={() => chat("fragmen")}>
             {t(dict.fragmen.ask)}
-          </a>
+          </button>
         </div>
       </div>
     </section>

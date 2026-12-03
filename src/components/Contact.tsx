@@ -6,6 +6,7 @@ import { scrollTop } from "../lib/scroll";
 import Logo from "./Logo";
 import { WaIcon } from "./Brief";
 import Socials from "./Socials";
+import { useChat } from "./ChatComposer";
 
 function useJakartaTime(lang: string) {
   const [now, setNow] = useState(() => new Date());
@@ -17,7 +18,7 @@ export default function Contact() {
   const { t, lang } = useI18n();
   const toast = useToast();
   const time = useJakartaTime(lang);
-  const hello = lang === "id" ? "Halo Serat Cerita! Aku punya ide project nih." : "Hey Serat Cerita! I've got a project idea.";
+  const chat = useChat();
   return (
     <footer className="ct" id="contact" aria-labelledby="ct-title">
       <div className="wrap">
@@ -26,9 +27,9 @@ export default function Contact() {
         <div className="ct__row">
           <p className="lead">{t(dict.contact.lead)}</p>
           <div className="ct__btns">
-            <a className="btn btn--gold" href={`https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(hello)}`} target="_blank" rel="noopener" data-cursor="Chat">
+            <button className="btn btn--gold" onClick={() => chat("order")} data-cursor="Chat">
               <WaIcon />{t(dict.contact.wa)}
-            </a>
+            </button>
             <button className="btn btn--line" onClick={async () => { if (await copyText(CONTACT.email)) toast(t(dict.contact.emailCopied)); }}>
               {t(dict.contact.copyEmail)}
             </button>
@@ -46,10 +47,17 @@ export default function Contact() {
         </div>
       </div>
       <div className="ct__word" aria-hidden="true"><span>Serat Cerita</span></div>
-      <div className="wrap ct__base">
-        <Logo className="ct__logo" />
-        <p>© {new Date().getFullYear()} Serat Cerita. {t(dict.contact.rights)}</p>
-        <button className="link" onClick={scrollTop}>{t(dict.contact.top)}</button>
+      <div className="ct__baseWrap">
+        <div className="wrap ct__base">
+          <div className="ct__copy">
+            <Logo className="ct__logo" />
+            <p>© {new Date().getFullYear()} Serat Cerita. {t(dict.contact.rights)}</p>
+          </div>
+          <button className="ct__top" onClick={scrollTop}>
+            {t(dict.contact.top)}
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        </div>
       </div>
     </footer>
   );

@@ -14,7 +14,7 @@ const dict = {
     close: { id: "Tutup", en: "Close" },
   },
   hero: {
-    kicker: { id: "Garment production studio di Jakarta", en: "Garment production studio. Jakarta-made." },
+    kicker: { id: "Garment production studio di Jakarta", en: "Garment production studio. Jakarta‑made." },
     l1: { id: "Your idea.", en: "Your idea." },
     l2: { id: "Our production.", en: "Our production." },
     sub: {
@@ -177,7 +177,7 @@ const dict = {
     design: { id: "Status desain", en: "Design status" },
     notes: { id: "Catatan atau referensi", en: "Notes or references" },
     notesPh: { id: "Warna, ukuran, link referensi, atau cerita di balik project ini.", en: "Colours, sizes, ref links, or the story behind it all." },
-    labAttached: { id: "Desain dari Rakit jaketmu", en: "Design from Build your jacket" },
+    labAttached: { id: "Desain dari Rakit desainmu", en: "Design from Build your fit" },
     remove: { id: "Hapus", en: "Remove" },
     q4: { id: "Siapa yang bisa kami hubungi?", en: "Who do we hit up?" },
     name: { id: "Nama", en: "Name" },

@@ -7,8 +7,8 @@ import { CONTACT } from "../data/projects";
 
 const LINKS = [
   { id: "studio", label: dict.nav.studio },
-  { id: "work", label: dict.nav.work },
   { id: "fragmen", label: dict.nav.fragmen },
+  { id: "work", label: dict.nav.work },
   { id: "process", label: dict.nav.process },
   { id: "lab", label: dict.nav.lab },
   { id: "faq", label: dict.nav.faq },
@@ -88,7 +88,7 @@ export default function Nav() {
       <header className={`nav ${hidden && !open ? "is-hidden" : ""} ${scrolled ? "is-scrolled" : ""}`}>
         <div className="nav__bar">
           <button className="nav__brand" onClick={() => { setOpen(false); scrollTop(); }} aria-label="Serat Cerita, back to top">
-            <Logo className="nav__logo" />
+            <span className="nav__mark"><Logo className="nav__logo" /></span>
             <span className="nav__word">Serat Cerita</span>
           </button>
           <nav aria-label="Main">
@@ -121,9 +121,9 @@ export default function Nav() {
               <i /><i />
             </button>
           </div>
-          <span className="nav__progress" aria-hidden="true"><span ref={prog} /></span>
         </div>
       </header>
+      <span className="progress" aria-hidden="true"><span ref={prog} /></span>
 
       <div id="sheet" className={`sheet ${open ? "is-open" : ""}`} aria-hidden={!open} {...({ inert: open ? undefined : "" } as Record<string, string | undefined>)}>
         <ul>
