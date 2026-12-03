@@ -32,6 +32,12 @@ export function useReveals(ready: boolean) {
         const img = el.querySelector("img");
         if (img) gsap.fromTo(img, { scale: 1.18 }, { scale: 1, duration: 1.6, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } });
       });
+      gsap.utils.toArray<HTMLElement>("[data-reveal='thread']").forEach((el) => {
+        gsap.fromTo(el, { clipPath: "inset(0% 100% 0% 0%)" }, {
+          clipPath: "inset(0% 0% 0% 0%)", duration: 2, ease: "power2.inOut",
+          scrollTrigger: { trigger: el, start: "top 92%", once: true },
+        });
+      });
       gsap.utils.toArray<HTMLElement>("[data-reveal='stitch']").forEach((el) => {
         gsap.fromTo(el, { scaleX: 0 }, {
           scaleX: 1, duration: 1.4, ease: "power3.inOut", transformOrigin: "left center",

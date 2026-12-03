@@ -6,6 +6,7 @@ import { scrollTop } from "../lib/scroll";
 import Logo from "./Logo";
 import { WaIcon } from "./Brief";
 import Socials from "./Socials";
+import Thread from "./Thread";
 import { useChat } from "./ChatComposer";
 
 function useJakartaTime(lang: string) {
@@ -35,7 +36,7 @@ export default function Contact() {
             </button>
           </div>
         </div>
-        <span className="stitch" data-reveal="stitch" aria-hidden="true" />
+        <Thread />
         <dl className="ct__info">
           <div><dt>Email</dt><dd><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></dd></div>
           <div><dt>WhatsApp</dt><dd><a href={`https://wa.me/${CONTACT.wa}`} target="_blank" rel="noopener">{CONTACT.phoneDisplay}</a></dd></div>

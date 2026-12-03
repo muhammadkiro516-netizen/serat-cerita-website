@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { useI18n, dict } from "../lib/i18n";
 import { gsap, reducedMotion } from "../lib/scroll";
 import Lines from "./Lines";
+import Thread from "./Thread";
 
 export default function Manifesto() {
   const { t, lang } = useI18n();
@@ -33,7 +34,7 @@ export default function Manifesto() {
         </p>
       </div>
       <div className="wrap">
-        <span className="stitch" data-reveal="stitch" aria-hidden="true" />
+        <Thread />
         <dl className="facts">
           {dict.manifesto.facts.map((f, i) => (
             <div className="fact" key={i} data-reveal="rise" data-delay={i * 0.08}>
