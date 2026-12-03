@@ -46,7 +46,6 @@ function Shell() {
       </main>
       <Contact />
       <WaFloat />
-      <div className="grain" aria-hidden="true" />
     </>
   );
 }

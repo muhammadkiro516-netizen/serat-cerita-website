@@ -133,12 +133,12 @@ export type FabricHandle = {
 export function createFabric(container: HTMLElement, opts: { reduced: boolean }): FabricHandle | null {
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
   } catch {
     return null;
   }
   const mobile = window.matchMedia("(max-width: 760px)").matches;
-  let dpr = Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.35);
+  let dpr = Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.6);
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x0c1a16, 1);
   container.appendChild(renderer.domElement);
@@ -182,7 +182,7 @@ export function createFabric(container: HTMLElement, opts: { reduced: boolean })
     halfW = vw / 2; halfH = vh / 2;
     const pw = vw * 1.22, ph = vh * 1.22;
     if (mesh) { mesh.geometry.dispose(); scene.remove(mesh); }
-    const seg = mobile ? 80 : 128;
+    const seg = mobile ? 90 : 170;
     mesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph, seg, Math.round(seg * (ph / pw))), mat);
     scene.add(mesh);
     uniforms.uAspect.value = pw / ph;
@@ -236,8 +236,9 @@ export function createFabric(container: HTMLElement, opts: { reduced: boolean })
     prev = nowT;
     // adaptive quality: if frames run slow, drop the pixel ratio once
     slowAvg = slowAvg * 0.95 + raw * 0.05;
-    if (++frames > 90 && slowAvg > 1 / 45 && dpr > 1) {
-      dpr = 1; renderer.setPixelRatio(dpr); layout(); frames = 0;
+    // only on genuinely struggling devices: step down gently, never below 1.25x
+    if (++frames > 240 && slowAvg > 1 / 35 && dpr > 1.25) {
+      dpr = Math.max(1.25, dpr - 0.25); renderer.setPixelRatio(dpr); layout(); frames = 0;
     }
     if (!opts.reduced) uniforms.uTime.value += dt;
     uniforms.uMouse.value.lerp(target, 0.08);
