@@ -25,6 +25,34 @@ export default function Hero({ ready }: { ready: boolean }) {
     return () => { alive = false; fabric.current?.dispose(); fabric.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // On narrow screens, fit the monogram into the free space between the navbar and the kicker text
+  useEffect(() => {
+    const fit = () => {
+      const f = fabric.current, sec = section.current;
+      if (!f || !sec) return;
+      const W = sec.clientWidth, Hh = sec.clientHeight;
+      if (W >= 900 && W / Hh > 1.2) { f.setLogoArea(null); return; }
+      const kicker = sec.querySelector<HTMLElement>(".hero__kicker");
+      const nav = document.querySelector<HTMLElement>(".nav__bar");
+      if (!kicker) return;
+      const secTop = sec.getBoundingClientRect().top;
+      const top = (nav ? nav.getBoundingClientRect().bottom - secTop : 80) + 18;
+      const bottom = kicker.getBoundingClientRect().top - secTop - 18;
+      const avail = Math.max(60, bottom - top);
+      const size = Math.min(avail, W * 0.62, 420);
+      const cxPx = W >= 900 ? W * 0.72 : W / 2;
+      f.setLogoArea({ cx: cxPx / W, cy: (top + avail / 2) / Hh, h: size / Hh });
+    };
+    let w = window.innerWidth;
+    const onResize = () => { if (Math.abs(window.innerWidth - w) > 1) { w = window.innerWidth; fit(); } };
+    const id = window.setInterval(() => { if (fabric.current) { fit(); window.clearInterval(id); } }, 100);
+    const t = window.setTimeout(fit, 1200); // after fonts settle
+    (document as any).fonts?.ready?.then(fit);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", fit);
+    return () => { window.clearInterval(id); window.clearTimeout(t); window.removeEventListener("resize", onResize); window.removeEventListener("orientationchange", fit); };
+  }, []);
+
   useEffect(() => {
     if (!ready) return;
     fabric.current?.reveal();

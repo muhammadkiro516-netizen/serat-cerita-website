@@ -124,8 +124,11 @@ function makeLogoTexture() {
   return tex;
 }
 
+export type LogoArea = { cx: number; cy: number; h: number }; // fractions of the canvas (cy from top)
+
 export type FabricHandle = {
   setScroll: (v: number) => void;
+  setLogoArea: (a: LogoArea | null) => void;
   reveal: () => void;
   dispose: () => void;
 };
@@ -168,6 +171,8 @@ export function createFabric(container: HTMLElement, opts: { reduced: boolean })
 
   const mat = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms });
   let mesh: THREE.Mesh | null = null;
+  let logoArea: LogoArea | null = null;
+  const OVER = 1.22; // plane is 22% larger than the viewport
   let halfW = 1, halfH = 1;
 
   function layout() {
@@ -180,19 +185,28 @@ export function createFabric(container: HTMLElement, opts: { reduced: boolean })
     const vh = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
     const vw = vh * camera.aspect;
     halfW = vw / 2; halfH = vh / 2;
-    const pw = vw * 1.22, ph = vh * 1.22;
+    const pw = vw * OVER, ph = vh * OVER;
     if (mesh) { mesh.geometry.dispose(); scene.remove(mesh); }
     const seg = mobile ? 90 : 170;
     mesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph, seg, Math.round(seg * (ph / pw))), mat);
     scene.add(mesh);
     uniforms.uAspect.value = pw / ph;
-    // place the monogram: right side on wide screens, upper centre on tall ones
-    const screenAspect = w / h;
-    const logoH = screenAspect > 1 ? 0.38 : 0.3;
-    const logoW = logoH / (pw / ph); // texture is square
-    const cx = screenAspect > 1 ? 0.7 : 0.5;
-    const cy = screenAspect > 1 ? 0.63 : 0.7;
-    uniforms.uLogoRect.value.set(cx, cy, logoW, logoH);
+    placeLogo();
+  }
+
+  function placeLogo() {
+    const aspect = uniforms.uAspect.value;
+    if (logoArea) {
+      // convert a screen-space box (measured from the page layout) into plane UVs;
+      // the monogram fills ~90% of its square texture, so scale up slightly
+      const logoH = (logoArea.h / 0.9) / OVER;
+      const cx = 0.5 + (logoArea.cx - 0.5) / OVER;
+      const cy = 0.5 + (0.5 - logoArea.cy) / OVER;
+      uniforms.uLogoRect.value.set(cx, cy, logoH / aspect, logoH);
+      return;
+    }
+    const logoH = 0.38;
+    uniforms.uLogoRect.value.set(0.7, 0.63, logoH / aspect, logoH);
   }
   layout();
 
@@ -256,6 +270,7 @@ export function createFabric(container: HTMLElement, opts: { reduced: boolean })
 
   return {
     setScroll: (v) => { scroll = v; },
+    setLogoArea: (a) => { logoArea = a; placeLogo(); },
     reveal: () => { if (!revealAt && !opts.reduced) revealAt = performance.now(); },
     dispose: () => {
       cancelAnimationFrame(raf);

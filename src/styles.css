@@ -757,3 +757,14 @@ button.waf { border: 0; }
   .soc li:first-child { grid-column: 1 / -1; }
 }
 .field input.range, input.range { background: linear-gradient(90deg, var(--gold) var(--p), rgba(229,222,203,.14) var(--p)); border-radius: 99px; }
+@media (max-width: 440px) {
+  .hero__title { font-size: 12.4vw; }
+  .hero__kicker { font-size: 15px; }
+}
+@media (max-width: 720px) {
+  .studio__script { margin-bottom: 0.02em; }
+  .ct__script { margin-bottom: 0.08em; font-size: clamp(40px, 11vw, 56px); }
+  .fr__script { padding-bottom: 0.12em; }
+  .fr__title .ln { padding-bottom: 0.12em; }
+}
+@media (max-width: 720px) { .fr__scraps { display: none; } }
