@@ -133,12 +133,13 @@ export type FabricHandle = {
 export function createFabric(container: HTMLElement, opts: { reduced: boolean }): FabricHandle | null {
   let renderer: THREE.WebGLRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: "high-performance" });
   } catch {
     return null;
   }
   const mobile = window.matchMedia("(max-width: 760px)").matches;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 1.75));
+  let dpr = Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.35);
+  renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x0c1a16, 1);
   container.appendChild(renderer.domElement);
 
@@ -181,7 +182,7 @@ export function createFabric(container: HTMLElement, opts: { reduced: boolean })
     halfW = vw / 2; halfH = vh / 2;
     const pw = vw * 1.22, ph = vh * 1.22;
     if (mesh) { mesh.geometry.dispose(); scene.remove(mesh); }
-    const seg = mobile ? 90 : 170;
+    const seg = mobile ? 80 : 128;
     mesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph, seg, Math.round(seg * (ph / pw))), mat);
     scene.add(mesh);
     uniforms.uAspect.value = pw / ph;
@@ -212,19 +213,32 @@ export function createFabric(container: HTMLElement, opts: { reduced: boolean })
   let visible = true;
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0 });
   io.observe(container);
-  const ro = new ResizeObserver(() => layout());
+  // rebuild only on real size changes (mobile URL bars fire tiny resizes while scrolling)
+  let lastW = container.clientWidth, lastH = container.clientHeight;
+  const ro = new ResizeObserver(() => {
+    const w = container.clientWidth, h = container.clientHeight;
+    if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 120) return;
+    lastW = w; lastH = h; layout();
+  });
   ro.observe(container);
 
   let prev = performance.now();
   let raf = 0;
   let scroll = 0;
   let revealAt = 0;
+  let slowAvg = 1 / 60, frames = 0;
   const tick = () => {
     raf = requestAnimationFrame(tick);
     if (!visible || document.hidden) { prev = performance.now(); return; }
     const nowT = performance.now();
-    const dt = Math.min((nowT - prev) / 1000, 0.05);
+    const raw = (nowT - prev) / 1000;
+    const dt = Math.min(raw, 0.05);
     prev = nowT;
+    // adaptive quality: if frames run slow, drop the pixel ratio once
+    slowAvg = slowAvg * 0.95 + raw * 0.05;
+    if (++frames > 90 && slowAvg > 1 / 45 && dpr > 1) {
+      dpr = 1; renderer.setPixelRatio(dpr); layout(); frames = 0;
+    }
     if (!opts.reduced) uniforms.uTime.value += dt;
     uniforms.uMouse.value.lerp(target, 0.08);
     uniforms.uHover.value += (hoverTarget - uniforms.uHover.value) * 0.05;

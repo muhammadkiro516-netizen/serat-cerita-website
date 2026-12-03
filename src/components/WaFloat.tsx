@@ -8,14 +8,25 @@ export default function WaFloat() {
   const chat = useChat();
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const on = () => {
+    let raf = 0;
+    let contactTop = Infinity;
+    const measure = () => {
       const c = document.getElementById("contact");
-      const nearEnd = c ? c.getBoundingClientRect().top < window.innerHeight * 0.9 : false;
-      setShow(window.scrollY > window.innerHeight * 0.9 && !nearEnd);
+      contactTop = c ? c.getBoundingClientRect().top + window.scrollY : Infinity;
     };
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = window.scrollY, vh = window.innerHeight;
+        setShow(y > vh * 0.9 && y + vh * 0.9 < contactTop);
+      });
+    };
+    measure();
+    const t = setInterval(measure, 2000); // layout shifts (pins, images) move the footer
     window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", measure);
     on();
-    return () => window.removeEventListener("scroll", on);
+    return () => { cancelAnimationFrame(raf); clearInterval(t); window.removeEventListener("scroll", on); window.removeEventListener("resize", measure); };
   }, []);
   return (
     <button

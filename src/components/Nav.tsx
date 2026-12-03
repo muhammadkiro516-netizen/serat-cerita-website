@@ -21,6 +21,8 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const prog = useRef<HTMLSpanElement>(null);
+  const scrolledRef = useRef(false);
+  const hiddenRef = useRef(false);
   const linksRef = useRef<HTMLUListElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
 
@@ -34,9 +36,12 @@ export default function Nav() {
         const y = window.scrollY;
         const max = document.documentElement.scrollHeight - window.innerHeight;
         if (prog.current) prog.current.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-        setScrolled(y > 40);
+        // (max is read once per frame only)
+        const sc = y > 40;
+        if (sc !== scrolledRef.current) { scrolledRef.current = sc; setScrolled(sc); }
         if (Math.abs(y - last) > 6) {
-          setHidden(y > last && y > 400);
+          const h = y > last && y > 400;
+          if (h !== hiddenRef.current) { hiddenRef.current = h; setHidden(h); }
           last = y;
         }
       });

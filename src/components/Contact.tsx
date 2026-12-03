@@ -9,16 +9,16 @@ import Socials from "./Socials";
 import Thread from "./Thread";
 import { useChat } from "./ChatComposer";
 
-function useJakartaTime(lang: string) {
+/** Isolated so the per-second tick re-renders only this text, not the whole footer. */
+function Clock({ lang }: { lang: string }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
-  return now.toLocaleTimeString(lang === "id" ? "id-ID" : "en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return <time>{now.toLocaleTimeString(lang === "id" ? "id-ID" : "en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>;
 }
 
 export default function Contact() {
   const { t, lang } = useI18n();
   const toast = useToast();
-  const time = useJakartaTime(lang);
   const chat = useChat();
   return (
     <footer className="ct" id="contact" aria-labelledby="ct-title">
@@ -40,7 +40,7 @@ export default function Contact() {
         <dl className="ct__info">
           <div><dt>Email</dt><dd><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></dd></div>
           <div><dt>WhatsApp</dt><dd><a href={`https://wa.me/${CONTACT.wa}`} target="_blank" rel="noopener">{CONTACT.phoneDisplay}</a></dd></div>
-          <div><dt>{t(dict.contact.local)}</dt><dd className="ct__time"><time>{time}</time> WIB</dd></div>
+          <div><dt>{t(dict.contact.local)}</dt><dd className="ct__time"><Clock lang={lang} /> WIB</dd></div>
         </dl>
         <div className="ct__soc">
           <p className="ct__socT">{lang === "id" ? "Temukan kami di" : "Find us on"}</p>
